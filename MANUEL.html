@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLA DMX Console — Manuel d'utilisation</title>
+<style>
+  :root{
+    --bg:#0b0d14; --surface:#12151f; --surface2:#161a26; --surface3:#1b2030;
+    --border0:#1e2130; --border1:#2c3048; --border2:#3a3f5c;
+    --cyan:#00c8e8; --orange:#ff6d00; --red:#ff2244; --green:#00e676;
+    --purple:#cf9fff; --yellow:#ffd740;
+    --text-hi:#e8eaf0; --text-mid:#8890b0; --text-lo:#454d6a;
+    --paper:#ffffff; --ink:#16192a; --ink-mid:#4a5170; --rule:#e2e5ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:0 28px 90px}
+
+  /* ── Couverture ── */
+  .cover{
+    background:var(--bg); color:var(--text-hi); margin:0 -28px 44px; padding:64px 28px 54px;
+    text-align:center; border-bottom:3px solid var(--cyan);
+  }
+  .cover .logo{font:800 34px/1 "SF Mono",Menlo,monospace; letter-spacing:3px}
+  .cover .logo i{color:var(--cyan);font-style:normal}
+  .cover h1{font-size:30px;margin:20px 0 8px;font-weight:700}
+  .cover p{color:var(--text-mid);margin:0;font-size:15px}
+  .cover .ver{margin-top:22px;font:600 11px/1 "SF Mono",Menlo,monospace;letter-spacing:2px;color:var(--text-lo)}
+
+  h2{
+    font-size:23px;margin:52px 0 6px;padding-top:22px;border-top:2px solid var(--rule);
+    color:var(--ink);
+  }
+  h2 .num{color:var(--cyan);font:700 14px/1 "SF Mono",Menlo,monospace;display:block;margin-bottom:8px;letter-spacing:2px}
+  h3{font-size:17px;margin:30px 0 8px;color:var(--ink)}
+  h4{font-size:14px;margin:20px 0 6px;color:var(--ink-mid);text-transform:uppercase;letter-spacing:.8px}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:5px 0}
+  code{font-family:"SF Mono",Menlo,monospace;font-size:.88em;background:#f1f3f8;padding:1px 5px;border-radius:4px;color:#23305c}
+  kbd{
+    font-family:"SF Mono",Menlo,monospace;font-size:.82em;background:var(--ink);color:#fff;
+    padding:2px 7px;border-radius:4px;border-bottom:2px solid #000;
+  }
+  a{color:#0a72a8}
+
+  .lede{font-size:16px;color:var(--ink-mid)}
+  .note,.warn,.tip{
+    border-left:4px solid var(--cyan); background:#f4fbfd; padding:12px 16px; margin:18px 0; border-radius:0 6px 6px 0;
+  }
+  .warn{border-color:var(--orange);background:#fff7f0}
+  .tip{border-color:var(--green);background:#f1fdf6}
+  .note b,.warn b,.tip b{color:var(--ink)}
+
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+  th,td{border:1px solid var(--rule);padding:8px 11px;text-align:left;vertical-align:top}
+  th{background:#f5f7fb;font-weight:700}
+  td code{background:#eef1f7}
+
+  /* ── Sommaire ── */
+  .toc{background:#f7f9fc;border:1px solid var(--rule);border-radius:10px;padding:20px 26px;margin:0 0 20px}
+  .toc h3{margin:0 0 10px}
+  .toc ol{columns:2;column-gap:34px;margin:0;padding-left:20px}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+
+  /* ══════════ REPRODUCTIONS D'ÉCRAN ══════════ */
+  figure{margin:22px 0 26px}
+  figcaption{font-size:12.5px;color:var(--ink-mid);margin-top:8px;font-style:italic}
+  .shot{
+    background:var(--bg);border:1px solid var(--border1);border-radius:9px;overflow:hidden;
+    font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text-hi);
+    box-shadow:0 6px 22px rgba(16,20,40,.16);
+  }
+  .topbar{
+    display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--surface);
+    border-bottom:1px solid var(--border1);flex-wrap:wrap;
+  }
+  .brand{font:800 14px/1 "SF Mono",Menlo,monospace;letter-spacing:1.5px}
+  .brand i{color:var(--cyan);font-style:normal}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+  .mini{font-size:10.5px;color:var(--text-mid)}
+  .nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 11px;background:var(--surface);border-bottom:1px solid var(--border1)}
+  .nb{
+    border:1px solid var(--border1);border-radius:5px;padding:5px 9px;font-size:10.5px;
+    color:var(--text-mid);white-space:nowrap;
+  }
+  .nb.on{background:var(--cyan);border-color:var(--cyan);color:#000;font-weight:700}
+  .nb.ghost{opacity:.32;text-decoration:line-through}
+  .tb{display:flex;gap:6px;align-items:center;padding:8px 11px;background:var(--surface2);border-bottom:1px solid var(--border1);flex-wrap:wrap}
+  .bt{border:1px solid var(--border1);border-radius:5px;padding:4px 9px;font-size:10.5px;color:var(--text-mid);white-space:nowrap}
+  .bt.cy{border-color:var(--cyan);color:var(--cyan)}
+  .bt.cyf{background:var(--cyan);border-color:var(--cyan);color:#000;font-weight:700}
+  .bt.rd{border-color:var(--red);color:var(--red)}
+  .bt.og{border-color:var(--orange);color:var(--orange)}
+  .body{padding:13px}
+  .cols{display:grid;gap:10px}
+  .card{background:var(--surface2);border:1px solid var(--border1);border-radius:7px;padding:11px 13px}
+  .card.hi{border-color:var(--cyan)}
+  .card.warn{border-color:var(--orange)}
+  .ct{font:700 11px/1 -apple-system,sans-serif;letter-spacing:1px;color:var(--text-hi);text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center}
+  .ct .st{margin-left:auto;font-size:9.5px;letter-spacing:.5px}
+  .st.dirty{color:var(--orange)}
+  .st.ok{color:var(--green)}
+  .lbl{font-size:9.5px;letter-spacing:.7px;color:var(--text-lo);text-transform:uppercase;margin-bottom:4px}
+  .inp{background:var(--bg);border:1px solid var(--border1);border-radius:5px;padding:6px 9px;font-size:11.5px;color:var(--text-hi);font-family:"SF Mono",Menlo,monospace}
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1}
+  .desc{font-size:10.5px;color:var(--text-mid);line-height:1.5}
+  .toggle{width:38px;height:21px;border-radius:11px;background:var(--border1);position:relative;flex:none}
+  .toggle b{position:absolute;top:2.5px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--text-lo);display:block}
+  .toggle.on{background:var(--cyan)}
+  .toggle.on b{left:19px;background:#04121a}
+  .li{
+    display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border1);
+    border-radius:6px;padding:8px 10px;margin-bottom:6px;font-size:11.5px;
+  }
+  .li.sel{border-color:var(--cyan);background:rgba(0,200,232,.09)}
+  .li .meta{margin-left:auto;font-size:10px;color:var(--text-lo);font-family:"SF Mono",Menlo,monospace}
+  .key{
+    font:700 9.5px/1 "SF Mono",Menlo,monospace;border:1px solid var(--cyan);color:var(--cyan);
+    border-radius:4px;padding:2px 5px;
+  }
+  .key.on{background:var(--green);border-color:var(--green);color:#000}
+  .keybar{
+    display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface2);
+    border:1px solid var(--border1);border-radius:6px;margin-bottom:10px;font-size:10px;color:var(--text-lo);
+  }
+  .chip{
+    display:inline-flex;gap:5px;align-items:center;border:1px solid var(--border1);border-radius:5px;
+    padding:3px 7px;font:11px/1 "SF Mono",Menlo,monospace;color:var(--text-mid);
+  }
+  .chip b{color:var(--cyan)}
+  .chip.on{border-color:var(--green);color:var(--green)}
+  .chip.on b{color:var(--green)}
+  .faders{display:flex;gap:7px;justify-content:space-between}
+  .fd{flex:1;text-align:center}
+  .fd .tr{height:88px;background:var(--bg);border:1px solid var(--border1);border-radius:4px;position:relative;overflow:hidden}
+  .fd .fl{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,var(--cyan),#026a7d)}
+  .fd .nu{font:10px/1.6 "SF Mono",Menlo,monospace;color:var(--text-lo)}
+  .fd .vl{font:700 10px/1.4 "SF Mono",Menlo,monospace;color:var(--cyan)}
+  .pbcol{background:var(--surface2);border:1px solid var(--border1);border-radius:7px;padding:9px}
+  .pbt{font:700 9.5px/1 "SF Mono",Menlo,monospace;letter-spacing:1px;color:var(--cyan);margin-bottom:8px}
+  .pbb{background:var(--surface3);border:1px solid var(--border1);border-radius:5px;padding:7px 8px;margin-bottom:5px;font-size:10.5px;color:var(--text-mid)}
+  .pbb.on{border-color:var(--green);color:var(--green)}
+  .slider{height:5px;border-radius:3px;background:var(--border1);position:relative;flex:1}
+  .slider b{position:absolute;top:-5px;width:15px;height:15px;border-radius:50%;background:var(--cyan);display:block}
+  .xy{aspect-ratio:1.35;background:var(--bg);border:1px solid var(--border1);border-radius:7px;position:relative;overflow:hidden}
+  .xy .cross{position:absolute;background:var(--border1)}
+  .gauge{height:6px;border-radius:3px;background:var(--border1);overflow:hidden;flex:1}
+  .gauge b{display:block;height:100%;background:var(--green)}
+  .tabs{display:flex;gap:4px}
+  .tab{border:1px solid var(--border1);border-radius:5px;padding:4px 10px;font:700 10px/1 sans-serif;color:var(--text-mid);letter-spacing:.5px}
+  .tab.on{background:var(--cyan);border-color:var(--cyan);color:#000}
+  .tab .pastille{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--orange);margin-left:4px;vertical-align:middle}
+  .badge-dirty{margin-left:auto;font:700 10px/1 sans-serif;color:var(--orange)}
+  .oled{
+    width:250px;background:#000;border:2px solid var(--border2);border-radius:6px;padding:9px 11px;
+    font-family:"SF Mono",Menlo,monospace;
+  }
+  .oled .l1{display:flex;align-items:center;gap:7px}
+  .oled .tag{background:var(--green);color:#000;font:700 10px/1 monospace;padding:2px 6px;border-radius:2px}
+  .oled .ip{font:700 26px/1.25 monospace;color:#fff;letter-spacing:1px}
+  .oled .l3{font-size:11px;color:#7fd8ff;margin-top:2px}
+  .oled .bars{margin-top:7px;display:flex;flex-direction:column;gap:3px}
+  .oled .bl{display:flex;align-items:center;gap:5px;font-size:9px;color:#4a9dc0}
+  .oled .bl i{height:4px;background:#0b3f52;flex:1;border-radius:2px;overflow:hidden;display:block}
+  .oled .bl i b{display:block;height:100%;background:#00c8e8}
+
+  .steps{counter-reset:s;list-style:none;padding-left:0}
+  .steps li{counter-increment:s;position:relative;padding-left:38px;margin:12px 0}
+  .steps li::before{
+    content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+    background:var(--cyan);color:#04121a;font:700 13px/26px "SF Mono",Menlo,monospace;text-align:center;
+  }
+  .kbdtable td:first-child{white-space:nowrap;width:150px}
+  footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--rule);font-size:12.5px;color:var(--ink-mid);text-align:center}
+
+  @media print{
+    body{font-size:11.5pt}
+    .cover{margin:0 0 30px}
+    h2{page-break-before:always;page-break-after:avoid}
+    h2:first-of-type{page-break-before:avoid}
+    figure,table,.note,.warn,.tip{page-break-inside:avoid}
+    .shot{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="logo">OLA <i>/</i> DMX</div>
+  <h1>Manuel d'utilisation</h1>
+  <p>Console d'éclairage DMX512 · 4 univers · pilotage par navigateur</p>
+  <div class="ver">VERSION 1.2 · JUILLET 2026</div>
+</div>
+
+<div class="wrap">
+
+<p class="lede">Cette console pilote jusqu'à 4 univers DMX512 depuis n'importe quel navigateur du réseau —
+ordinateur, tablette, téléphone. Aucune application à installer. Tout ce qui est enregistré — scènes,
+chases, cuelists, patch — est conservé par la console elle-même : ferme l'onglet, rouvre-le sur un autre
+appareil, l'état est identique.</p>
+
+<div class="toc">
+  <h3>Sommaire</h3>
+  <ol>
+    <li><a href="#demarrer">Démarrer</a></li>
+    <li><a href="#barre">La barre du haut</a></li>
+    <li><a href="#faders">Faders</a></li>
+    <li><a href="#patch">Patch</a> · <span style="font-size:12px;color:#6b7392">import ONYX</span></li>
+    <li><a href="#programmer">Programmer</a></li>
+    <li><a href="#memoires">Mémoires : scènes, chases, FX</a> · <span style="font-size:12px;color:#6b7392">looks, répartition, catalogue</span></li>
+    <li><a href="#touches">Touches de scènes 1 … 0</a></li>
+    <li><a href="#cuelist">Cuelist</a></li>
+    <li><a href="#playback">Playback</a> · <span style="font-size:12px;color:#6b7392">délai entre machines</span></li>
+    <li><a href="#executors">Executors</a></li>
+    <li><a href="#matrix">Matrix</a></li>
+    <li><a href="#viz3d">Visualiseur 3D</a></li>
+    <li><a href="#reglages">Réglages</a></li>
+    <li><a href="#ecran">Écran d'état</a> · <span style="font-size:12px;color:#6b7392">défilement des IP</span></li>
+    <li><a href="#clavier">Raccourcis clavier</a></li>
+    <li><a href="#depannage">Dépannage</a></li>
+  </ol>
+</div>
+
+<div class="note">
+  <b>À propos des illustrations.</b> Les figures de ce manuel reproduisent fidèlement la mise en page et les
+  couleurs réelles de l'interface, en version simplifiée pour rester lisibles à l'impression. Les valeurs
+  affichées (adresses, noms de scènes) sont des exemples.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="demarrer"><span class="num">SECTION 1</span>Démarrer</h2>
+
+<p>La console démarre seule dès qu'elle est alimentée. Environ 40 secondes plus tard, elle est en ligne.</p>
+
+<ol class="steps">
+  <li><b>Relève l'adresse.</b> Elle s'affiche en grand sur l'écran d'état de la console. Sinon, essaie
+      <code>http://consoledmx.local</code>.</li>
+  <li><b>Connecte l'appareil au même réseau</b> que la console — le WiFi de la salle, ou le point d'accès
+      diffusé par la console elle-même si elle est en mode AP (voir <a href="#reglages">Réglages</a>).</li>
+  <li><b>Ouvre l'adresse dans un navigateur.</b> Chrome, Safari, Firefox : tous conviennent. Aucune
+      application à installer.</li>
+</ol>
+
+<div class="tip"><b>Plusieurs appareils à la fois.</b> Un portable à la régie et une tablette sur scène pour
+le focus : les deux voient le même état en temps réel. Le compteur de clients sur l'écran d'état indique
+combien d'appareils sont connectés.</div>
+
+<h3>Le voyant de connexion</h3>
+<p>En haut à gauche, à côté du logo, une pastille indique l'état :</p>
+<table>
+  <tr><th>Pastille</th><th>Signification</th></tr>
+  <tr><td>🟢 verte — « OLA connecté »</td><td>Tout va bien, le DMX sort.</td></tr>
+  <tr><td>🟠 orange</td><td>La console tourne mais OLA ne répond pas : rien ne sort. Voir <a href="#depannage">Dépannage</a>.</td></tr>
+  <tr><td>🔴 rouge</td><td>Le navigateur a perdu le serveur. Vérifie le réseau, la page se reconnecte seule.</td></tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="barre"><span class="num">SECTION 2</span>La barre du haut</h2>
+
+<figure>
+  <div class="shot">
+    <div class="topbar">
+      <span class="brand">OLA <i>/</i> DMX</span>
+      <span class="dot"></span><span class="mini">OLA connecté</span>
+      <span class="mini" style="margin-left:14px">UNIVERS</span>
+      <span class="inp" style="padding:4px 8px">Univers 1 ▾</span>
+    </div>
+    <div class="nav">
+      <span class="nb on">Faders</span>
+      <span class="nb">🎬 Mémoires</span>
+      <span class="nb">Cuelist</span>
+      <span class="nb">🎛 Programmer</span>
+      <span class="nb">Patch</span>
+      <span class="nb">Playback</span>
+      <span class="nb">🎚 Executors</span>
+      <span class="nb">🟦 Matrix</span>
+      <span class="nb">🧊 3D</span>
+      <span class="nb">⚙️ Réglages</span>
+      <span class="nb">↶</span>
+    </div>
+  </div>
+  <figcaption>La barre de navigation. Chaque page est décrite dans les sections qui suivent.</figcaption>
+</figure>
+
+<p>Le sélecteur <b>Univers</b> détermine sur quel univers agissent les faders et l'enregistrement de scènes.
+Le bouton <b>↶</b> annule la dernière action (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) : changement de faders, scène
+appliquée, suppression d'un objet.</p>
+
+<div class="tip"><b>Barre trop chargée ?</b> Les pages inutiles se masquent dans
+<a href="#reglages">Réglages → Show → Pages visibles</a>. Pour un opérateur qui ne doit que lancer des
+mémoires, ne laisse que Faders et Playback.</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="faders"><span class="num">SECTION 3</span>Faders</h2>
+
+<p>La page de contrôle direct : un fader par canal DMX, 24 canaux par page, 22 pages pour couvrir les 512
+canaux d'un univers.</p>
+
+<figure>
+  <div class="shot">
+    <div class="tb">
+      <span class="bt cyf">⏺ Enreg. Scène</span>
+      <span class="bt rd">⬛ Blackout</span>
+      <span class="bt">⬜ Full ON</span>
+      <span class="bt">✕ Clear</span>
+      <span class="bt">◀ Page</span>
+      <span class="mini" style="font-family:'SF Mono',monospace">Page 1/22 · Ch 1–24</span>
+      <span class="bt">Page ▶</span>
+      <span class="mini" style="margin-left:10px">MASTER</span>
+      <span class="slider" style="max-width:110px"><b style="left:88%"></b></span>
+      <span class="mini" style="font-family:'SF Mono',monospace;color:var(--cyan)">255</span>
+    </div>
+    <div class="body">
+      <div class="lbl">Canaux 1–12 · Univers 1</div>
+      <div class="faders" style="margin-bottom:12px">
+        <div class="fd"><div class="tr"><div class="fl" style="height:100%"></div></div><div class="vl">255</div><div class="nu">1</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:72%"></div></div><div class="vl">184</div><div class="nu">2</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:45%"></div></div><div class="vl">115</div><div class="nu">3</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:0"></div></div><div class="vl" style="color:var(--text-lo)">0</div><div class="nu">4</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:100%"></div></div><div class="vl">255</div><div class="nu">5</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:33%"></div></div><div class="vl">84</div><div class="nu">6</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:0"></div></div><div class="vl" style="color:var(--text-lo)">0</div><div class="nu">7</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:60%"></div></div><div class="vl">153</div><div class="nu">8</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:0"></div></div><div class="vl" style="color:var(--text-lo)">0</div><div class="nu">9</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:88%"></div></div><div class="vl">224</div><div class="nu">10</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:0"></div></div><div class="vl" style="color:var(--text-lo)">0</div><div class="nu">11</div></div>
+        <div class="fd"><div class="tr"><div class="fl" style="height:0"></div></div><div class="vl" style="color:var(--text-lo)">0</div><div class="nu">12</div></div>
+      </div>
+      <div class="row" style="font-size:10.5px;color:var(--text-mid)">
+        <span>Scènes :</span>
+        <span class="chip">Face chaude</span><span class="chip">Contre bleu</span><span class="chip">Noir salle</span>
+      </div>
+    </div>
+  </div>
+  <figcaption>Page Faders : les 12 premiers canaux, le master à droite dans la barre, et les scènes en accès rapide en bas.</figcaption>
+</figure>
+
+<h3>Les commandes</h3>
+<table>
+  <tr><th>Commande</th><th>Effet</th></tr>
+  <tr><td><b>⏺ Enreg. Scène</b></td><td>Enregistre l'état actuel de l'univers comme une nouvelle scène. Si une scène est déjà sélectionnée, elle est mise à jour — maintiens <kbd>Alt</kbd> pour forcer la création d'une nouvelle.</td></tr>
+  <tr><td><b>⬛ Blackout</b></td><td>Coupe toutes les sorties, en gardant les valeurs en mémoire. Le bouton reste rouge tant que c'est actif. Touche <kbd>B</kbd>.</td></tr>
+  <tr><td><b>⬜ Full ON</b></td><td>Met les 512 canaux de l'univers courant à 255. Utile pour un test de câblage.</td></tr>
+  <tr><td><b>✕ Clear</b></td><td>Remet l'univers courant à zéro.</td></tr>
+  <tr><td><b>Master</b></td><td>Atténue proportionnellement toutes les sorties. Les canaux de position (pan/tilt) et de contrôle ne sont pas touchés : une lyre ne part pas au sol quand tu baisses le master.</td></tr>
+</table>
+
+<div class="tip">Clique sur le numéro d'un canal pour saisir une valeur exacte au pavé numérique, plutôt que de viser au doigt.</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="patch"><span class="num">SECTION 4</span>Patch</h2>
+
+<p>Le patch dit à la console ce qui est branché où. Sans lui, elle ne connaît que des numéros de canaux ;
+avec lui, elle connaît des machines, leur pan, leur tilt, leur dimmer — et tout le reste devient possible.</p>
+
+<figure>
+  <div class="shot">
+    <div class="tb">
+      <span class="mini" style="font-weight:700;letter-spacing:1px">FIXTURES PATCHÉES</span>
+      <span class="bt cy">+ Nouvelle</span>
+      <span class="bt cyf" style="margin-left:auto">💾 Sauver</span>
+    </div>
+    <div class="body cols" style="grid-template-columns:1fr 1.5fr">
+      <div>
+        <div class="li sel">Lyre Jardin <span class="meta">U1 · @1</span></div>
+        <div class="li">Lyre Cour <span class="meta">U1 · @51</span></div>
+        <div class="li">Wash 1 <span class="meta">U1 · @101</span></div>
+        <div class="li">Wash 2 <span class="meta">U1 · @117</span></div>
+      </div>
+      <div>
+        <div class="row" style="gap:5px;margin-bottom:11px">
+          <span class="bt cyf">📚 Open Fixture Library</span>
+          <span class="bt">⭐ Mes profils (2)</span>
+          <span class="bt">✏️ Manuel</span>
+        </div>
+        <div class="card">
+          <div class="lbl">Nom de la fixture</div>
+          <div class="inp" style="margin-bottom:9px">Lyre Jardin</div>
+          <div class="row">
+            <div class="grow"><div class="lbl">Univers</div><div class="inp">Univers 1 ▾</div></div>
+            <div class="grow"><div class="lbl">Adresse de départ</div><div class="inp">1</div></div>
+            <div class="grow"><div class="lbl">Empreinte</div><div class="inp">22</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Page Patch : la liste des machines à gauche, la fiche de la machine sélectionnée à droite.</figcaption>
+</figure>
+
+<h3>Les trois façons de patcher</h3>
+
+<h4>📚 Open Fixture Library</h4>
+<p>Une bibliothèque de milliers de projecteurs, embarquée dans la console — aucun accès Internet nécessaire.
+Tape le nom du modèle, choisis le mode DMX, tous les canaux sont remplis automatiquement.</p>
+
+<h4>⭐ Mes profils</h4>
+<p>Les gabarits que tu as déjà créés, plus ceux fournis avec la console. Chaque profil propose ses modes
+(16, 22, 50 canaux…). Clique sur un mode : le gabarit se charge, il ne reste qu'à régler le nom, l'univers
+et l'adresse.</p>
+<p>Un profil est <b>enregistré automatiquement</b> chaque fois que tu patches une machine en mode Manuel.
+Patcher six machines identiques absentes d'OFL ne demande donc qu'une seule saisie complète.</p>
+
+<h4>✏️ Manuel</h4>
+<p>Pour une machine inconnue : tu déclares toi-même chaque canal et son rôle (Pan, Tilt, Dimmer, Rouge,
+Shutter, Zoom…). Le rôle compte : c'est lui qui permet au Programmer, aux effets et au master de savoir
+quoi faire de ce canal.</p>
+
+<h3>Adressage</h3>
+<p>Le bouton <b>⚡ Auto</b> trouve la première adresse libre assez grande pour la machine. La barre
+d'occupation sous le formulaire montre ce qui est déjà pris dans l'univers, et la console <b>refuse un
+chevauchement</b> en nommant la machine en conflit.</p>
+
+<div class="tip"><b>Orientation.</b> Si une lyre part du mauvais côté à cause de son accroche, coche
+<i>Inverser le Pan</i> / <i>le Tilt</i> / <i>Permuter Pan↔Tilt</i> dans sa fiche. La correction s'applique
+partout : programmer, effets, cuelists, positions.</div>
+
+<p>Une fois une machine patchée, le bouton <b>⎘ Dupliquer</b> en crée N copies avec les adresses qui
+s'enchaînent automatiquement, en évitant les fixtures déjà en place.</p>
+
+<h3>📥 Importer un patch depuis ONYX</h3>
+
+<p>Si le plan existe déjà dans une console ONYX, inutile de tout ressaisir. Le bouton <b>📥 Importer</b>
+de l'en-tête lit le rapport de patch exporté par ONYX (XML), ainsi que n'importe quelle feuille de patch
+en CSV.</p>
+
+<div class="note"><b>Où trouver le fichier dans ONYX :</b> Menu principal → <i>Show Settings</i> →
+<i>Patch Tasks</i> → <b>Export Patch</b>. Le fichier <code>.OnyxShow</code> ne convient pas — c'est la base
+de données complète du show, pas un patch lisible.</div>
+
+<figure>
+  <div class="shot">
+    <div class="tb"><span class="mini" style="font-weight:700;letter-spacing:1px">IMPORTER LE PATCH — FixtureReport.xml</span></div>
+    <div class="body">
+      <div class="mini" style="margin-bottom:9px"><b style="color:var(--text-hi)">14</b> machines lues ·
+        <b style="color:var(--green)">12</b> reconnues dans la bibliothèque · <b style="color:var(--text-hi)">14</b> sélectionnées ·
+        <span style="color:var(--orange)">⚠ 1 chevauchement</span></div>
+      <div class="row" style="gap:5px;margin-bottom:9px">
+        <span class="bt">Tout cocher</span><span class="bt">Tout décocher</span><span class="bt">Décocher les conflits</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:10.5px;color:var(--text-hi)">
+        <tr style="color:var(--text-lo);font-size:9px;letter-spacing:1px;text-transform:uppercase;text-align:left">
+          <th style="padding:5px 7px;border-bottom:1px solid var(--border1)">☑</th>
+          <th style="padding:5px 7px;border-bottom:1px solid var(--border1)">Nom</th>
+          <th style="padding:5px 7px;border-bottom:1px solid var(--border1)">Type dans ONYX</th>
+          <th style="padding:5px 7px;border-bottom:1px solid var(--border1)">Patch</th>
+          <th style="padding:5px 7px;border-bottom:1px solid var(--border1)">Canaux</th>
+          <th style="padding:5px 7px;border-bottom:1px solid var(--border1)">Machine utilisée</th>
+        </tr>
+        <tr><td style="padding:5px 7px">☑</td><td style="padding:5px 7px">WASH SALLE 1</td>
+            <td class="mini" style="padding:5px 7px">COLORado 1 Quad Zoom 12ch</td>
+            <td class="mini" style="padding:5px 7px">U1 @1</td><td class="mini" style="padding:5px 7px">12 ch</td>
+            <td style="padding:5px 7px;color:var(--green)">📚 Colorado 1 Quad Zoom <span style="opacity:.7">100%</span></td></tr>
+        <tr><td style="padding:5px 7px">☑</td><td style="padding:5px 7px">WASH SALLE 2</td>
+            <td class="mini" style="padding:5px 7px">COLORado 1 Quad Zoom 12ch</td>
+            <td class="mini" style="padding:5px 7px">U1 @13</td><td class="mini" style="padding:5px 7px">12 ch</td>
+            <td style="padding:5px 7px;color:var(--green)">📚 Colorado 1 Quad Zoom <span style="opacity:.7">100%</span></td></tr>
+        <tr><td style="padding:5px 7px">☑</td><td style="padding:5px 7px">PROFILE SPOT 1</td>
+            <td class="mini" style="padding:5px 7px">Platinum Spot LED II</td>
+            <td class="mini" style="padding:5px 7px">U1 @25</td>
+            <td class="mini" style="padding:5px 7px">21 ch <span style="color:var(--text-lo)">lib</span></td>
+            <td style="padding:5px 7px;color:var(--yellow)">📚 Platinum Spot 15r Pro <span style="opacity:.7">35%</span></td></tr>
+        <tr><td style="padding:5px 7px">☑</td><td style="padding:5px 7px">BEAMER UV</td>
+            <td class="mini" style="padding:5px 7px">Generic Dimmer</td>
+            <td class="mini" style="padding:5px 7px">U2 @5</td>
+            <td class="mini" style="padding:5px 7px">1 ch <span style="color:var(--orange)">≈</span></td>
+            <td style="padding:5px 7px;color:var(--text-lo)">✏️ générique</td></tr>
+      </table>
+    </div>
+  </div>
+  <figcaption>La feuille d'import. Rien n'est patché avant que tu valides.</figcaption>
+</figure>
+
+<h4>Lire la feuille</h4>
+<table>
+  <tr><th>Colonne</th><th>Ce qu'elle dit</th></tr>
+  <tr><td><b>Machine utilisée</b></td><td>Ce qui sera réellement patché. <span style="color:#0a7d3f">Vert</span> = modèle trouvé et mode au bon nombre de canaux. <span style="color:#a07800">Jaune</span> = appariement incertain, à relire. Gris <b>✏️ générique</b> = modèle inconnu : la machine est patchée à la bonne adresse et à la bonne taille, mais sans rôles de canaux.</td></tr>
+  <tr><td><b>Confiance %</b></td><td>100 % = modèle et mode certains. En dessous de 85 %, la ligne passe en jaune : ONYX écrit parfois un nom que la bibliothèque ne connaît pas exactement.</td></tr>
+  <tr><td><b>Canaux</b></td><td>Le rapport ONYX ne donne pas le nombre de canaux. La console le reconstitue : depuis le libellé quand il le contient (<code>… 12ch</code>), sinon depuis le mode trouvé en bibliothèque (marqué <b>lib</b>), sinon déduit de l'écart avec la machine suivante (marqué <b>≈</b>).</td></tr>
+  <tr><td><b>⚠ Chevauchement</b></td><td>L'adresse empiète sur une machine déjà patchée, ou sur une autre ligne du fichier. Le nom du coupable est affiché ; <b>Décocher les conflits</b> les écarte d'un clic.</td></tr>
+</table>
+
+<div class="tip">Les <b>inversions pan/tilt</b> définies dans ONYX sont importées avec le reste : une lyre
+accrochée à l'envers arrive déjà corrigée.</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="programmer"><span class="num">SECTION 5</span>Programmer</h2>
+
+<p>C'est ici qu'on construit un état lumineux machine par machine, comme sur une console traditionnelle :
+on sélectionne, on règle, on enregistre.</p>
+
+<figure>
+  <div class="shot">
+    <div class="tb">
+      <span class="bt">Tout sélect.</span>
+      <span class="bt">Aucun</span>
+      <span class="bt og">💡 Highlight</span>
+      <span class="bt">◀</span><span class="bt">▶</span>
+      <span class="bt og">🎯 Solo</span>
+      <span class="bt cyf" style="margin-left:auto">⏺ Record → Scène</span>
+      <span class="bt cy">⏺ Record → Cue</span>
+    </div>
+    <div class="body cols" style="grid-template-columns:1fr 1fr">
+      <div>
+        <div class="lbl">Fixtures</div>
+        <div class="li sel">Lyre Jardin</div>
+        <div class="li sel">Lyre Cour</div>
+        <div class="li">Wash 1</div>
+        <div class="card" style="margin-top:9px">
+          <div class="ct">Position</div>
+          <div class="xy">
+            <div class="cross" style="left:0;right:0;top:50%;height:1px"></div>
+            <div class="cross" style="top:0;bottom:0;left:50%;width:1px"></div>
+            <div style="position:absolute;left:62%;top:38%;width:11px;height:11px;border-radius:50%;background:var(--cyan);box-shadow:0 0 11px var(--cyan)"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:9px">
+          <div class="ct">Intensité</div>
+          <div class="row"><span class="slider"><b style="left:76%"></b></span><span class="mini" style="font-family:'SF Mono',monospace;color:var(--cyan)">194</span></div>
+        </div>
+        <div class="card" style="margin-bottom:9px">
+          <div class="ct">Couleur</div>
+          <div class="row" style="gap:5px">
+            <span style="width:26px;height:26px;border-radius:5px;background:#ff2244"></span>
+            <span style="width:26px;height:26px;border-radius:5px;background:#00e676"></span>
+            <span style="width:26px;height:26px;border-radius:5px;background:#2a6bff"></span>
+            <span style="width:26px;height:26px;border-radius:5px;background:#fff"></span>
+            <span style="width:26px;height:26px;border-radius:5px;background:#ffd740"></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct">Faisceau</div>
+          <div class="row" style="margin-bottom:6px"><span class="mini" style="width:44px">Zoom</span><span class="slider"><b style="left:40%"></b></span></div>
+          <div class="row"><span class="mini" style="width:44px">Gobo</span><span class="slider"><b style="left:15%"></b></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Programmer : sélection à gauche avec le pad de position, attributs à droite.</figcaption>
+</figure>
+
+<h3>La méthode</h3>
+<ol class="steps">
+  <li><b>Sélectionne</b> une ou plusieurs machines dans la liste (ou un groupe).</li>
+  <li><b>Règle</b> intensité, couleur, position, faisceau. Tout ce que tu touches entre dans le programmer.</li>
+  <li><b>Enregistre</b> : <b>⏺ Record → Scène</b> pour une mémoire, <b>⏺ Record → Cue</b> pour l'ajouter à
+      une cuelist.</li>
+</ol>
+
+<h3>Les aides</h3>
+<table>
+  <tr><td><b>💡 Highlight</b></td><td>Force la machine sélectionnée en plein feu, faisceau ouvert, le temps de la repérer sur le plateau. Les flèches <b>◀ ▶</b> passent à la machine suivante en gardant le highlight : c'est la façon la plus rapide d'identifier « qui est qui ».</td></tr>
+  <tr><td><b>🎯 Solo</b></td><td>Éteint tout sauf la sélection.</td></tr>
+</table>
+
+<div class="note">Si tes lyres n'ouvrent pas le faisceau en Highlight, leur canal shutter n'ouvre pas à 255.
+Règle la bonne valeur dans <a href="#reglages">Réglages → Show → Valeur d'ouverture du shutter</a>.</div>
+
+<h3>La ligne de commande</h3>
+<p>Pour ceux qui viennent d'une MA ou d'une Onyx, une syntaxe texte est disponible :</p>
+<ul>
+  <li><code>Fixture 1 Thru 10 At Full</code></li>
+  <li><code>Group 2 At 50</code></li>
+  <li><code>All</code> · <code>Clear</code> · <code>Highlight</code> · <code>Solo</code></li>
+  <li><code>Record Scene</code> · <code>Record Cue</code> · <code>Off</code></li>
+</ul>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="memoires"><span class="num">SECTION 6</span>Mémoires : scènes, chases, FX</h2>
+
+<p>Trois onglets dans une seule page : <b>🎬 Scènes</b> (états figés), <b>🏃 Chase</b> (séquences pas à pas),
+<b>🎡 FX</b> (effets continus).</p>
+
+<h3>🎬 Scènes</h3>
+<p>Une scène est une photo de l'univers : les 512 valeurs, telles quelles. On l'enregistre depuis les
+Faders ou le Programmer, on la rappelle d'un clic sur <b>▶</b>, ou au clavier (section suivante).</p>
+
+<h4>Enregistrer un look complet, mouvements compris</h4>
+
+<p>Une photo fige tout — y compris une lyre en plein mouvement, qui repartira immobile à l'endroit exact
+de la capture. Pour éviter ça, une scène peut aussi mémoriser <b>ce qui tournait</b> : effets FX, chase en
+cours, effets couleur et intensité du Playback.</p>
+
+<figure>
+  <div class="shot">
+    <div class="body">
+      <div class="card" style="max-width:430px">
+        <div class="ct">Enregistrer la scène</div>
+        <div class="lbl">Nom de la scène</div>
+        <div class="inp" style="margin-bottom:9px">Final — lyres en vague</div>
+        <div class="lbl">Univers à capturer</div>
+        <div class="inp" style="margin-bottom:11px">Univers 1 ▾</div>
+        <div class="row" style="align-items:flex-start;gap:8px">
+          <span style="color:var(--cyan);font-size:14px">☑</span>
+          <div>
+            <div style="font-size:11.5px;font-weight:600">Enregistrer aussi les mouvements en cours</div>
+            <div class="desc">Reprend 2 effets FX, le chase en cours, l'effet couleur. Sans cette option,
+            la scène ne garde qu'une photo figée et les lyres ne bougeront plus au rappel.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>La case est cochée par défaut et énumère précisément ce qu'elle embarque.</figcaption>
+</figure>
+
+<p>Trois façons d'enregistrer :</p>
+<ul>
+  <li><b>Playback → ⏺ Enregistrer ce look</b> — la barre en haut de la page annonce en direct ce qui sera
+      capturé : « Capture l'état actuel <b>+ 2 effets FX · chase · couleur</b> ».</li>
+  <li><b>Faders → ⏺ Enreg. Scène</b> — même dialogue, avec la case ci-dessus.</li>
+  <li><b>Mettre à jour</b> une scène existante rafraîchit aussi son look.</li>
+</ul>
+
+<p>Au rappel, la console applique les canaux <i>puis relance exactement les effets mémorisés</i>, et arrête
+ceux qui ne font pas partie de la scène. Dans la liste, une scène porteuse de mouvements affiche un badge
+violet <b style="color:#7c4dc4">✥ 3</b> indiquant le nombre d'effets qu'elle relancera.</p>
+
+<div class="note">Les scènes enregistrées avant cette version ne contiennent pas de look : elles
+<b>ne touchent pas</b> aux effets en cours, exactement comme avant.</div>
+
+<h3>🏃 Chase</h3>
+<p>Une suite d'étapes qui tournent en boucle au tempo choisi. Chaque étape est une scène.</p>
+<ul>
+  <li><b>BPM</b> : la vitesse de défilement. Le bouton <b>♪ TAP</b> règle le tempo en tapant le rythme —
+      il s'applique immédiatement, même chase en cours.</li>
+  <li><b>Fade</b> : le temps de fondu entre deux étapes. À zéro, les changements sont secs.</li>
+  <li><b>Loop</b> : boucler ou s'arrêter à la dernière étape.</li>
+</ul>
+
+<div class="note"><b>Le TAP ne concerne que les chases.</b> La vitesse d'un effet FX n'est pas un tempo mais
+une durée de cycle : elle se règle au curseur, dans l'éditeur d'effet.</div>
+
+<h3>🎡 FX — les effets automatiques</h3>
+<p>Un effet FX fait bouger, changer de couleur ou pulser un groupe de machines en continu, sans rien
+enregistrer. Trois familles : <b>Mouvement</b>, <b>Couleur</b>, <b>Intensité</b>.</p>
+
+<figure>
+  <div class="shot">
+    <div class="body">
+      <div class="row" style="gap:5px;margin-bottom:11px">
+        <span class="bt cyf">✥ Mouvement</span><span class="bt">🎨 Couleur</span><span class="bt">◐ Intensité</span>
+      </div>
+      <div class="cols" style="grid-template-columns:1.1fr 1fr">
+        <div class="card">
+          <div class="ct">Contrôle manuel Pan / Tilt</div>
+          <div class="xy">
+            <div class="cross" style="left:0;right:0;top:50%;height:1px"></div>
+            <div class="cross" style="top:0;bottom:0;left:50%;width:1px"></div>
+            <div style="position:absolute;left:47%;top:44%;width:10px;height:10px;border-radius:50%;background:var(--cyan)"></div>
+            <div style="position:absolute;left:64%;top:30%;width:8px;height:8px;border-radius:50%;background:var(--purple)"></div>
+            <div style="position:absolute;left:31%;top:58%;width:8px;height:8px;border-radius:50%;background:var(--yellow)"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:9px">
+            <div class="ct">Forme du mouvement</div>
+            <div class="row" style="gap:5px">
+              <span class="bt cy">◯ Cercle</span><span class="bt">∞ Huit</span><span class="bt">↕ Ligne</span><span class="bt">⬡ Ballyhoo</span>
+            </div>
+          </div>
+          <div class="card hi">
+            <div class="ct">Vitesse du mouvement</div>
+            <div class="row"><span>🐢</span><span class="slider"><b style="left:58%"></b></span><span>🐇</span></div>
+            <div style="text-align:center;font:700 11px/1.8 'SF Mono',monospace;color:var(--cyan)">2.4 s/cycle · 25 BPM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Éditeur d'effet de mouvement. Le curseur de vitesse s'applique en direct, effet en marche.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Réglage</th><th>Rôle</th></tr>
+  <tr><td><b>Vitesse</b></td><td>Durée d'un cycle complet, de 60 s (très lent) à 0,2 s (très rapide). Le réglage part immédiatement aux machines.</td></tr>
+  <tr><td><b>Taille Pan / Tilt</b></td><td>L'amplitude du mouvement, en % de la course.</td></tr>
+  <tr><td><b>Centre Pan / Tilt</b></td><td>Le point autour duquel la figure se dessine. Le pad XY le règle à la souris.</td></tr>
+  <tr><td><b>Déc. X / Y</b></td><td>Déforme la figure : un cercle devient ellipse, puis diagonale.</td></tr>
+  <tr><td><b>Décalage fixtures</b></td><td>Voir « Répartition entre machines » ci-dessous.</td></tr>
+</table>
+
+<h3>Répartition entre machines — le retard de l'une sur l'autre</h3>
+
+<p>C'est ce qui sépare un effet plat d'un effet qui vit. Quatre machines qui tournent en phase font un
+mouvement d'ensemble ; les mêmes décalées d'un quart de cycle font une vague.</p>
+
+<figure>
+  <div class="shot">
+    <div class="body">
+      <div class="card">
+        <div class="ct">Répartition entre machines</div>
+        <div class="row" style="gap:6px">
+          <span class="bt" style="flex:1;text-align:center">⇉<br>Ensemble</span>
+          <span class="bt cy" style="flex:1;text-align:center">〜<br>Vague</span>
+          <span class="bt" style="flex:1;text-align:center">⋀<br>Éventail</span>
+          <span class="bt" style="flex:1;text-align:center">✎<br>Manuel</span>
+        </div>
+        <div class="row" style="margin-top:9px">
+          <span class="lbl" style="margin:0">Tours répartis</span>
+          <span class="bt cy">1</span><span class="bt">2</span><span class="bt">3</span><span class="bt">4</span>
+          <span class="mini" style="color:var(--cyan);font-family:'SF Mono',monospace">≈ 90° entre deux machines</span>
+        </div>
+        <div class="lbl" style="margin:12px 0 5px">Retard appliqué à chaque machine</div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <div class="li" style="margin:0"><span style="width:8px;height:8px;border-radius:50%;background:#ff6d00"></span>Lyre 1 <span class="meta">0° · +0.00 s</span></div>
+          <div class="li" style="margin:0"><span style="width:8px;height:8px;border-radius:50%;background:#00e676"></span>Lyre 2 <span class="meta">90° · +1.00 s</span></div>
+          <div class="li" style="margin:0"><span style="width:8px;height:8px;border-radius:50%;background:#cf9fff"></span>Lyre 3 <span class="meta">180° · +2.00 s</span></div>
+          <div class="li" style="margin:0"><span style="width:8px;height:8px;border-radius:50%;background:#ffd740"></span>Lyre 4 <span class="meta">270° · +3.00 s</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Vague sur 4 lyres, cycle de 4 s : chacune part une seconde après la précédente.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Mode</th><th>Effet</th></tr>
+  <tr><td><b>⇉ Ensemble</b></td><td>Aucun décalage, tout le monde en phase.</td></tr>
+  <tr><td><b>〜 Vague</b></td><td>Les machines se partagent le cycle : 4 lyres → 0°, 90°, 180°, 270°. <b>Le calcul se refait tout seul</b> quand tu ajoutes ou retires une machine — c'est tout l'intérêt par rapport à un décalage fixe.</td></tr>
+  <tr><td><b>⋀ Éventail</b></td><td>Symétrie miroir depuis le centre du groupe : 5 lyres → 180°, 90°, 0°, 90°, 180°. Les deux moitiés s'écartent ensemble.</td></tr>
+  <tr><td><b>✎ Manuel</b></td><td>Décalage fixe en degrés, cumulé machine après machine.</td></tr>
+</table>
+
+<p><b>Tours répartis (1 à 4)</b> resserre ou étale la figure : deux tours sur quatre lyres donnent deux
+paires en opposition au lieu d'un balayage unique. Sous les boutons, le retard réel de chaque machine
+s'affiche <b>en degrés et en secondes</b> — c'est la seconde unité qui parle quand on cale une vague sur
+un tempo.</p>
+
+<div class="note">Cette répartition s'applique aussi aux effets <b>Couleur</b> et <b>Intensité</b>. C'est
+elle qui fabrique l'arc-en-ciel qui traverse le pont, ou le strobe qui court le long de la herse au lieu
+de claquer partout en même temps.</div>
+
+<h3>Catalogue des effets</h3>
+
+<h4>Mouvement — 27 formes</h4>
+<table>
+  <tr><th>Base</th><td>Cercle · Huit · Ligne H · Ligne V · Carré · Triangle · Diamant</td></tr>
+  <tr><th>Onyx / MA2</th><td>Tilt · Pan · Dents · Dents inversées · Pulse · Rebond · Swing · Spirale · Lemniscate · Aléa</td></tr>
+  <tr><th>Concert</th><td><b>Ballyhoo</b> (pan et tilt sur des fréquences non harmoniques, la figure ne se referme jamais) · Cercle ← (sens inverse, pour croiser deux groupes) · Étoile · Zigzag · Vague · Hochement (tilt seul) · Spirale ↗ (s'ouvre du centre) · Croix (alterne horizontal et vertical) · Chase pos. (une seule machine bouge à la fois) · Poursuite (longue traversée lente, retour rapide)</td></tr>
+</table>
+
+<h4>Couleur — 12 formes</h4>
+<table>
+  <tr><td>Arc-en-ciel · Fondu A↔B · Snap A/B · Chase · Pulse · Feu</td></tr>
+  <tr><td><b>Strobe couleur</b> (la couleur claque sur fond noir) · <b>Police</b> (rouge/bleu alterné) · <b>Bougie</b> (blanc chaud vacillant) · <b>Scintille</b> · <b>Dégradé A→B</b> (fondu réparti dans l'espace entre machines, pas dans le temps) · <b>Aléatoire</b> (couleur tirée au sort par machine à chaque cycle)</td></tr>
+</table>
+
+<h4>Intensité — 14 formes</h4>
+<table>
+  <tr><td>Sinus · Rampe · Rampe inversée · Strobe · Chase · Flicker · Rebond</td></tr>
+  <tr><td><b>Kick</b> (attaque sèche puis décroissance — l'inverse d'une rampe) · <b>Double flash</b> · <b>Respiration</b> (jamais au noir complet) · <b>Scintille</b> · <b>Strobe inversé</b> (noir bref sur fond allumé) · <b>Chase inverse</b> (la machine active est la seule éteinte) · <b>Escalier</b> (paliers francs)</td></tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="touches"><span class="num">SECTION 7</span>Touches de scènes 1 … 0</h2>
+
+<p>Le mode le plus rapide pour lancer des mémoires en spectacle : les chiffres du clavier rappellent
+directement les scènes.</p>
+
+<h3>Le principe</h3>
+<p><b>Il n'y a rien à assigner.</b> Les touches suivent l'ordre de la liste des scènes :</p>
+<table>
+  <tr><th>Touche</th><td><kbd>1</kbd></td><td><kbd>2</kbd></td><td><kbd>3</kbd></td><td>…</td><td><kbd>9</kbd></td><td><kbd>0</kbd></td></tr>
+  <tr><th>Scène</th><td>1<sup>re</sup></td><td>2<sup>e</sup></td><td>3<sup>e</sup></td><td>…</td><td>9<sup>e</sup></td><td>10<sup>e</sup></td></tr>
+</table>
+
+<h3>Activer le mode</h3>
+<p>Une seule fois, dans <b>⚙️ Réglages → 🎭 Show → ⌨ Touches de scènes</b> :</p>
+
+<figure>
+  <div class="shot">
+    <div class="tb">
+      <span class="mini" style="font-weight:700;letter-spacing:1px">⚙️ RÉGLAGES</span>
+      <div class="tabs" style="margin-left:8px">
+        <span class="tab">📡 Réseau</span><span class="tab">🩺 Système</span>
+        <span class="tab on">🎭 Show</span><span class="tab">🔒 Sécurité</span>
+      </div>
+    </div>
+    <div class="body">
+      <div class="card hi">
+        <div class="ct">⌨ Touches de scènes (1 … 0)</div>
+        <div class="row">
+          <div class="grow">
+            <div style="font-size:11.5px;font-weight:600;margin-bottom:3px">Rappeler les scènes au clavier</div>
+            <div class="desc">Les touches <b>1 à 0</b> rappellent les dix premières scènes de la liste, dans
+            l'ordre : scène 1 sur la touche 1, scène 10 sur la touche 0. Chaque appui bascule la scène ON puis
+            OFF. Tant que ce mode est actif, le changement d'univers se fait avec <b>Maj+1 à Maj+4</b>.</div>
+          </div>
+          <div class="toggle on"><b></b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>L'interrupteur d'activation, dans l'onglet Show des Réglages.</figcaption>
+</figure>
+
+<h3>À l'usage</h3>
+<p>Une fois le mode actif, la page Scènes affiche un bandeau de rappel et le numéro de touche sur chaque
+scène. Une scène allumée passe en vert.</p>
+
+<figure>
+  <div class="shot">
+    <div class="tb">
+      <div class="tabs"><span class="tab on">🎬 Scènes</span><span class="tab">🏃 Chase</span><span class="tab">🎡 FX</span></div>
+    </div>
+    <div class="body">
+      <div class="keybar">
+        <span>⌨ Touches 1…0 = les 10 premières scènes · Maj+1…4 pour l'univers</span>
+        <span class="chip on"><b>1</b><span>Face chaude</span></span>
+        <span class="chip"><b>2</b><span>Contre bleu</span></span>
+        <span class="chip"><b>3</b><span>Noir salle</span></span>
+        <span class="chip"><b>4</b><span>Rideau</span></span>
+      </div>
+      <div class="li sel">Face chaude <span class="key on">1</span> <span class="meta">U1</span></div>
+      <div class="li">Contre bleu <span class="key">2</span> <span class="meta">U1</span></div>
+      <div class="li">Noir salle <span class="key">3</span> <span class="meta">U1</span></div>
+      <div class="li">Rideau <span class="key">4</span> <span class="meta">U1</span></div>
+    </div>
+  </div>
+  <figcaption>Page Scènes, mode touches actif. « Face chaude » est allumée : sa pastille et sa puce sont vertes.</figcaption>
+</figure>
+
+<h3>La bascule ON / OFF</h3>
+<p>Chaque appui alterne :</p>
+<ul>
+  <li><b>Premier appui — ON.</b> La console photographie l'univers, puis applique la scène.</li>
+  <li><b>Deuxième appui — OFF.</b> L'univers revient <i>exactement</i> à l'état d'avant l'allumage.</li>
+</ul>
+
+<div class="note">C'est pour cette raison que « OFF » ne fait pas un noir : éteindre une scène ne doit pas
+effacer le reste du plateau. Si tu veux un noir, utilise <kbd>B</kbd> (Blackout) ou une scène de noir.</div>
+
+<div class="warn"><b>Conflit avec les univers.</b> Les chiffres 1 à 4 changeaient d'univers. Tant que le
+mode touches est actif, l'univers se change avec <kbd>Maj</kbd>+<kbd>1</kbd> à <kbd>Maj</kbd>+<kbd>4</kbd>.
+Désactive le mode et le comportement d'origine revient.</div>
+
+<div class="tip"><b>Réordonner les touches</b> = réordonner les scènes. La scène que tu veux sur la touche 1
+doit être la première de la liste. Les puces du bandeau sont aussi cliquables à la souris ou au doigt.</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="cuelist"><span class="num">SECTION 8</span>Cuelist</h2>
+
+<p>Une cuelist est une conduite : une suite de cues qu'on déclenche l'un après l'autre avec <b>GO</b>
+(<kbd>Espace</kbd>). C'est l'outil du spectacle écrit — théâtre, concert calé, cérémonie.</p>
+
+<figure>
+  <div class="shot">
+    <div class="tb">
+      <span class="mini" style="font-weight:700;letter-spacing:1px">CUELISTS</span>
+      <span class="bt cy">+ Nouvelle</span>
+      <span class="bt">🔁 Tracking</span>
+      <span class="bt">+ Cue</span>
+      <span class="bt cyf" style="margin-left:auto">💾 Sauver</span>
+    </div>
+    <div class="body cols" style="grid-template-columns:1fr 2fr">
+      <div>
+        <div class="li sel">Spectacle A <span class="meta">12 cues</span></div>
+        <div class="li">Rappel <span class="meta">3 cues</span></div>
+      </div>
+      <div>
+        <div class="li"><span class="key">1</span> Préparation <span class="meta">↑3s ↓3s</span></div>
+        <div class="li sel"><span class="key on">2</span> Ouverture <span class="meta">↑5s ↓2s · wait 4s</span></div>
+        <div class="li"><span class="key">3</span> Tableau 1 <span class="meta">↑2s ↓2s</span></div>
+        <div class="li"><span class="key">4</span> Noir <span class="meta">↑0s ↓4s</span></div>
+        <div class="row" style="margin-top:11px">
+          <span class="bt cyf" style="padding:8px 22px;font-size:13px">▶ GO</span>
+          <span class="bt">⏸ Pause</span><span class="bt rd">⏹ Stop</span>
+          <span class="mini" style="margin-left:auto;font-family:'SF Mono',monospace;color:var(--green)">Cue 2/12 · 00:03.4</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Cuelist en lecture : le cue en cours est surligné, le chrono de fondu tourne à droite.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Réglage d'un cue</th><th>Rôle</th></tr>
+  <tr><td><b>Fade In / Fade Out</b></td><td>Temps de montée et de descente, en secondes.</td></tr>
+  <tr><td><b>Wait</b></td><td>Délai avant l'enchaînement automatique vers le cue suivant. À zéro, le cue attend un GO.</td></tr>
+  <tr><td><b>🔁 Tracking</b></td><td>Les valeurs se propagent d'un cue au suivant : un cue ne contient que ce qui <i>change</i>. Sans tracking, chaque cue est un état complet.</td></tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="playback"><span class="num">SECTION 9</span>Playback</h2>
+
+<p>La page conçue pour le direct : cinq colonnes, gros boutons, tout au doigt sur tablette. Aucune saisie,
+aucun formulaire — que du déclenchement.</p>
+
+<figure>
+  <div class="shot">
+    <div class="body cols" style="grid-template-columns:repeat(5,1fr);gap:7px">
+      <div class="pbcol">
+        <div class="pbt">1 · FIXTURES</div>
+        <div class="pbb on">Toutes</div><div class="pbb">Lyres</div><div class="pbb">Washes</div><div class="pbb">Face</div>
+      </div>
+      <div class="pbcol">
+        <div class="pbt">2 · INTENSITÉ</div>
+        <div class="pbb">100 %</div><div class="pbb on">75 %</div><div class="pbb">50 %</div><div class="pbb">Noir</div>
+      </div>
+      <div class="pbcol">
+        <div class="pbt">3 · COULEUR</div>
+        <div class="pbb" style="border-color:#ff2244;color:#ff2244">Rouge</div>
+        <div class="pbb" style="border-color:#2a6bff;color:#6f9dff">Bleu</div>
+        <div class="pbb">Blanc</div><div class="pbb">Ambre</div>
+      </div>
+      <div class="pbcol">
+        <div class="pbt">4 · POSITION / FX</div>
+        <div class="pbb">Face public</div><div class="pbb on">Cercle lent</div><div class="pbb">Chase 1</div>
+      </div>
+      <div class="pbcol">
+        <div class="pbt">5 · VITESSE</div>
+        <div class="lbl">Tempo du chase</div>
+        <div class="pbb" style="text-align:center;border-color:var(--yellow);color:var(--yellow)">♪ TAP<br><span style="font-size:9px">120 BPM</span></div>
+        <div class="lbl" style="margin-top:9px">Vitesse du mouvement</div>
+        <div class="card" style="padding:8px">
+          <div class="mini" style="margin-bottom:5px">Cercle lent</div>
+          <div class="row"><span style="font-size:11px">🐢</span><span class="slider"><b style="left:42%"></b></span><span style="font-size:11px">🐇</span></div>
+          <div style="text-align:center;font:700 10px/1.7 'SF Mono',monospace;color:var(--cyan)">6.1 s/cycle</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Playback : on lit de gauche à droite — qui, à quelle intensité, de quelle couleur, avec quel effet, à quelle vitesse.</figcaption>
+</figure>
+
+<p>La colonne 5 sépare les deux notions qu'on confond souvent : le <b>TAP</b> donne le tempo d'un
+<i>chase</i> (pas à pas), le <b>curseur</b> règle la vitesse d'un <i>mouvement</i> (durée de cycle).</p>
+
+<h3>Délai entre machines</h3>
+
+<p>Sous les boutons d'effet des colonnes <b>Intensité</b> et <b>Couleur</b>, un bloc compact reprend les
+quatre modes de répartition (<a href="#memoires">section 6</a>) : <b>⇉ ⟨〜⟩ ⋀ ✎</b>, le nombre de tours,
+et un curseur 🐢→🐇 pour la vitesse.</p>
+
+<p>C'est ce qui transforme un strobe simultané en strobe qui <b>court le long du pont</b>. Le réglage
+s'applique <b>en direct sur l'effet qui tourne</b> — tu changes de mode, la vague se réorganise sans rien
+relancer — et l'écart réel s'affiche en degrés et en secondes : sur 6 machines à 2 s de cycle, une vague
+donne <code>+0,33 s</code> entre deux machines.</p>
+
+<h3>⏺ Enregistrer ce look</h3>
+
+<p>La barre en haut de la page capture l'état courant <b>et tout ce qui bouge</b> dans une scène
+rappelable — voir <a href="#memoires">section 6</a>. C'est la façon la plus rapide de figer un moment
+trouvé en tâtonnant pendant les balances.</p>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="executors"><span class="num">SECTION 10</span>Executors</h2>
+
+<p>Des faders assignables, comme les executors d'une grande console : chacun reçoit une scène, un chase ou
+une cuelist, et on le monte à la main pendant le show. Plusieurs pages d'executors permettent d'en avoir
+bien plus que ce que l'écran affiche.</p>
+
+<figure>
+  <div class="shot">
+    <div class="tb">
+      <span class="mini" style="font-weight:700;letter-spacing:1px">EXECUTORS</span>
+      <span class="bt">◀ Page</span><span class="mini">Page 1</span><span class="bt">Page ▶</span>
+      <span class="bt rd" style="margin-left:auto">✕ Tout Off</span>
+    </div>
+    <div class="body faders">
+      <div class="fd"><div class="tr"><div class="fl" style="height:100%"></div></div><div class="vl">Face</div></div>
+      <div class="fd"><div class="tr"><div class="fl" style="height:64%"></div></div><div class="vl">Contres</div></div>
+      <div class="fd"><div class="tr"><div class="fl" style="height:0"></div></div><div class="vl" style="color:var(--text-lo)">Chase 1</div></div>
+      <div class="fd"><div class="tr"><div class="fl" style="height:38%"></div></div><div class="vl">Wash</div></div>
+      <div class="fd"><div class="tr"><div class="fl" style="height:0"></div></div><div class="vl" style="color:var(--text-lo)">— vide —</div></div>
+      <div class="fd"><div class="tr"><div class="fl" style="height:0"></div></div><div class="vl" style="color:var(--text-lo)">— vide —</div></div>
+    </div>
+  </div>
+  <figcaption>Executors : un fader par mémoire, plus un bouton flash sous chacun.</figcaption>
+</figure>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="matrix"><span class="num">SECTION 11</span>Matrix</h2>
+
+<p>Pour les murs de LED, barres à pixels et guirlandes : on déclare une grille de cellules, on assigne
+chaque cellule à une fixture RGB (ou à une adresse Art-Net directe), et on y joue des effets — texte
+défilant, vagues, arc-en-ciel, feu.</p>
+
+<ul>
+  <li><b>⊞ Auto-remplir</b> place automatiquement dans la grille toutes les fixtures RGB patchées, dans l'ordre.</li>
+  <li><b>Sortie</b> : soit les fixtures patchées, soit un flux <b>Art-Net</b> direct vers une IP, un univers
+      et un canal de départ.</li>
+</ul>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="viz3d"><span class="num">SECTION 12</span>Visualiseur 3D</h2>
+
+<p>Une vue 3D de la salle avec tes machines et leurs faisceaux, en temps réel. Elle sert à préparer un show
+sans le matériel, et à vérifier une conduite avant l'arrivée du public.</p>
+
+<p>Les dimensions de la salle, de la scène et la hauteur du pont se règlent dans
+<b>Réglages → Show → Salle & scène</b>. Le bouton <b>🧊⧉</b> de la barre du haut détache la 3D dans une
+fenêtre flottante : tu gardes le visuel pendant que tu travailles dans le Programmer.</p>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="reglages"><span class="num">SECTION 13</span>Réglages</h2>
+
+<p>Quatre onglets. Les modifications ne sont <b>jamais</b> enregistrées automatiquement : chaque carte a son
+bouton. En contrepartie, la console te dit toujours ce qui est en attente.</p>
+
+<figure>
+  <div class="shot">
+    <div class="tb">
+      <span class="mini" style="font-weight:700;letter-spacing:1px">⚙️ RÉGLAGES</span>
+      <div class="tabs" style="margin-left:8px">
+        <span class="tab on">📡 Réseau</span>
+        <span class="tab">🩺 Système</span>
+        <span class="tab">🎭 Show<span class="pastille"></span></span>
+        <span class="tab">🔒 Sécurité</span>
+      </div>
+      <span class="bt cy">↻ Actualiser</span>
+      <span class="badge-dirty">● 1 modification non enregistrée</span>
+    </div>
+    <div class="body">
+      <div class="card" style="margin-bottom:9px">
+        <div class="ct">📡 Statut réseau</div>
+        <div class="row"><span class="dot"></span><span class="mini" style="font-family:'SF Mono',monospace">wlan0 &nbsp; 10.0.0.158</span>
+        <span class="key" style="border-color:var(--green);color:var(--green)">WIFI</span></div>
+      </div>
+      <div class="card warn">
+        <div class="ct">📶 Configuration Point d'Accès <span class="st dirty">● non enregistré</span></div>
+        <div class="row">
+          <div class="grow"><div class="lbl">Nom du réseau (SSID)</div><div class="inp">DMX-Console</div></div>
+          <div class="grow"><div class="lbl">Mot de passe</div><div class="inp">dmxlights</div></div>
+        </div>
+        <div class="row" style="margin-top:9px"><span class="bt cyf">💾 Appliquer</span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Une carte modifiée passe en bordure orange, avec « ● non enregistré » et un compteur global dans la barre.</figcaption>
+</figure>
+
+<h3>Le suivi des modifications</h3>
+<ul>
+  <li>La carte touchée passe en <b>bordure orange</b> avec la mention <b>● non enregistré</b>.</li>
+  <li>Une <b>pastille orange</b> apparaît sur l'onglet concerné — même si tu es ailleurs.</li>
+  <li>Un <b>compteur global</b> s'affiche dans la barre d'outils.</li>
+  <li>Après enregistrement, la carte affiche <b>✓ enregistré</b> quelques secondes.</li>
+  <li>Quitter la page ou fermer l'onglet avec des modifications en attente <b>demande confirmation</b>.</li>
+</ul>
+
+<h3>📡 Réseau</h3>
+<table>
+  <tr><td><b>Mode de connexion</b></td><td><b>Client</b> : la console rejoint un routeur existant (WiFi ou Ethernet). <b>Point d'accès</b> : la console diffuse son propre réseau WiFi, on s'y connecte directement. Indispensable en extérieur ou dans une salle sans réseau.</td></tr>
+  <tr><td><b>Configuration AP</b></td><td>Le nom et le mot de passe (8 caractères minimum) du réseau diffusé par la console.</td></tr>
+  <tr><td><b>Connexion WiFi</b></td><td><b>🔍 Scanner</b> liste les réseaux à portée ; clique, saisis le mot de passe, <b>💾 Connecter</b>.</td></tr>
+  <tr><td><b>Adresse d'accès</b></td><td>Renomme la console sur le réseau : tu y accèdes ensuite via <code>http://ce-nom.local</code>, sans retenir d'adresse IP.</td></tr>
+  <tr><td><b>Basculement AP auto</b></td><td>Si aucun réseau n'est disponible au démarrage, le mode AP s'active seul après 30 s. À laisser actif : c'est le filet de sécurité qui évite une console inaccessible.</td></tr>
+</table>
+
+<h3>🩺 Système</h3>
+<p>CPU, mémoire, température, disque, uptime, nombre de clients connectés. Puis :</p>
+<ul>
+  <li><b>Écran d'état</b> : active ou désactive l'afficheur intégré.</li>
+  <li><b>Alimentation & services</b> : relancer l'application (rapide), relancer le moteur DMX, redémarrer
+      ou arrêter complètement la console.</li>
+</ul>
+<div class="warn"><b>Arrête toujours la console avec ⏻</b> avant de couper l'alimentation. Une coupure
+brutale pendant une écriture peut corrompre les données du show.</div>
+
+<h3>🎭 Show</h3>
+<table>
+  <tr><td><b>Salle & scène</b></td><td>Dimensions utilisées par le visualiseur 3D, en mètres ou en pieds.</td></tr>
+  <tr><td><b>Shutter Highlight</b></td><td>Valeur DMX envoyée au canal shutter en mode Highlight.</td></tr>
+  <tr><td><b>⌨ Touches de scènes</b></td><td>Active les raccourcis 1 … 0 (<a href="#touches">section 7</a>).</td></tr>
+  <tr><td><b>Pages visibles</b></td><td>Masque des pages de la barre de navigation.</td></tr>
+  <tr><td><b>Sauvegarde du show</b></td><td>Export / import du show complet en un fichier JSON.</td></tr>
+</table>
+
+<div class="tip"><b>Exporte avant chaque gig.</b> Le fichier contient tout : scènes, chases, cuelists,
+fixtures, effets, groupes, palettes. C'est ta seule assurance en cas de défaillance matérielle.</div>
+
+<h4>Pages visibles</h4>
+<figure>
+  <div class="shot">
+    <div class="body">
+      <div class="card">
+        <div class="ct">🗂 Pages visibles dans la barre</div>
+        <div class="desc" style="margin-bottom:9px">Masque les pages inutiles pour l'opérateur du soir.
+        Réglages reste toujours accessible.</div>
+        <div class="row" style="gap:6px">
+          <span class="chip"><b>☑</b> Faders</span><span class="chip" style="opacity:.5"><b>☐</b> Mémoires</span>
+          <span class="chip" style="opacity:.5"><b>☐</b> Cuelist</span><span class="chip" style="opacity:.5"><b>☐</b> Programmer</span>
+          <span class="chip" style="opacity:.5"><b>☐</b> Patch</span><span class="chip"><b>☑</b> Playback</span>
+        </div>
+        <div class="row" style="margin-top:9px"><span class="bt cyf">💾 Appliquer</span><span class="bt">Tout afficher</span></div>
+      </div>
+      <div class="nav" style="margin-top:11px;border:1px solid var(--border1);border-radius:6px">
+        <span class="nb on">Faders</span>
+        <span class="nb ghost">🎬 Mémoires</span><span class="nb ghost">Cuelist</span>
+        <span class="nb ghost">🎛 Programmer</span><span class="nb ghost">Patch</span>
+        <span class="nb">Playback</span><span class="nb">⚙️ Réglages</span>
+      </div>
+    </div>
+  </div>
+  <figcaption>Ne garder que Faders et Playback : personne ne dépatche une machine par erreur pendant le show.</figcaption>
+</figure>
+
+<h3>🔒 Sécurité</h3>
+<p>Sans mot de passe, <b>tout appareil du réseau peut piloter la console</b>, l'éteindre ou remplacer le
+show. À activer dès que la console est sur un réseau partagé — salle, hôtel, lieu public.</p>
+<div class="note"><b>Mot de passe oublié ?</b> La protection se retire depuis la configuration de la
+console, avec un accès administrateur au système. Prévois-le avant de verrouiller une machine que tu ne
+seras pas seul à utiliser.</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="ecran"><span class="num">SECTION 14</span>Écran d'état</h2>
+
+<p>L'écran intégré à la console répond aux trois questions qu'on se pose en arrivant devant elle :
+quelle adresse, est-ce que ça sort, combien d'appareils sont connectés. Il se consulte au patch ou au
+montage, pas pendant le show.</p>
+
+<figure>
+  <div style="background:#0d1017;border:1px solid var(--border1);border-radius:9px;padding:22px;display:flex;justify-content:center">
+    <div class="oled">
+      <div class="l1"><span class="tag">WIFI</span><span style="margin-left:auto;color:#00e676;font-size:11px">2●</span></div>
+      <div class="ip">10.0.0.158</div>
+      <div class="l3">OLA <span style="color:#00e676">OK</span> &nbsp; 46° &nbsp; GM100%</div>
+      <div class="bars">
+        <div class="bl">C <i><b style="width:8%"></b></i></div>
+        <div class="bl">M <i><b style="width:22%"></b></i></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>L'écran d'état, mise en page paysage.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Élément</th><th>Signification</th></tr>
+  <tr><td><b>Badge de mode</b></td><td><span style="color:#0a8">WIFI</span> (vert) = connecté en WiFi · <span style="color:#0aa">LAN</span> (cyan) = Ethernet · <span style="color:#c60">AP</span> (orange) = la console diffuse son propre réseau.</td></tr>
+  <tr><td><b>Adresse IP</b></td><td>En grand : c'est l'adresse à taper dans le navigateur.</td></tr>
+  <tr><td><b>2●</b></td><td>Nombre d'appareils connectés. Zéro alors que ta tablette est censée être dessus = problème de réseau, pas d'application.</td></tr>
+  <tr><td><b>OLA OK / HS</b></td><td>Communication avec le moteur DMX. <b>HS</b> = rien ne sort.</td></tr>
+  <tr><td><b>46°</b></td><td>Température interne. Vert sous 65 °C, orange jusqu'à 75 °C, rouge au-delà.</td></tr>
+  <tr><td><b>GM100%</b></td><td>Grand master. Passe en orange dès qu'il descend sous 100 % — pratique quand « ça éclaire faible » sans raison. Affiche <b>BLACKOUT</b> en rouge si le blackout est actif.</td></tr>
+  <tr><td><b>C / M</b></td><td>Charge processeur et mémoire.</td></tr>
+</table>
+
+<h3>Plusieurs adresses à la fois</h3>
+
+<p>La console peut très bien diffuser son point d'accès <i>et</i> être raccordée en Ethernet, ou être en
+WiFi et en Ethernet. Dans ce cas l'écran <b>fait défiler les adresses</b>, une toutes les 4 secondes, badge
+et couleur compris.</p>
+
+<figure>
+  <div style="background:#0d1017;border:1px solid var(--border1);border-radius:9px;padding:22px;display:flex;justify-content:center;gap:22px;flex-wrap:wrap">
+    <div class="oled">
+      <div class="l1"><span class="tag" style="background:#ff6d00">AP</span>
+        <span style="color:#ff6d00;font-size:11px">● ○</span>
+        <span style="margin-left:auto;color:#00e676;font-size:11px">2●</span></div>
+      <div class="ip" style="font-size:22px">192.168.77.1</div>
+      <div class="l3">OLA <span style="color:#00e676">OK</span> &nbsp; 46° &nbsp; GM100%</div>
+    </div>
+    <div class="oled">
+      <div class="l1"><span class="tag">LAN</span>
+        <span style="color:#00c8e8;font-size:11px">○ ●</span>
+        <span style="margin-left:auto;color:#00e676;font-size:11px">2●</span></div>
+      <div class="ip">10.0.0.158</div>
+      <div class="l3">OLA <span style="color:#00e676">OK</span> &nbsp; 46° &nbsp; GM100%</div>
+    </div>
+  </div>
+  <figcaption>Point d'accès et Ethernet actifs en même temps : l'écran alterne, les pastilles indiquent
+  laquelle des deux adresses est affichée.</figcaption>
+</figure>
+
+<p>L'affichage démarre toujours sur l'interface prioritaire — l'AP s'il tourne, sinon l'Ethernet. Avec une
+seule interface active, rien ne change et aucune pastille n'apparaît.</p>
+
+<h3>Alertes</h3>
+
+<p>En cas de <b>sous-tension</b> ou de <b>surchauffe</b>, l'écran bascule en alerte rouge plein écran.
+Une alimentation insuffisante est la première cause de comportements erratiques : si cette alerte
+apparaît, change de bloc d'alimentation avant de chercher plus loin.</p>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="clavier"><span class="num">SECTION 15</span>Raccourcis clavier</h2>
+
+<table class="kbdtable">
+  <tr><th>Touche</th><th>Action</th></tr>
+  <tr><td><kbd>Espace</kbd></td><td>GO — cue suivant de la cuelist</td></tr>
+  <tr><td><kbd>B</kbd></td><td>Blackout (bascule)</td></tr>
+  <tr><td><kbd>1</kbd> … <kbd>0</kbd></td><td><b>Mode touches actif :</b> bascule les scènes 1 à 10<br><b>Mode inactif :</b> <kbd>1</kbd>–<kbd>4</kbd> changent d'univers</td></tr>
+  <tr><td><kbd>Maj</kbd>+<kbd>1</kbd>…<kbd>4</kbd></td><td>Changer d'univers quand le mode touches est actif</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Page de faders précédente / suivante</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Annuler</td></tr>
+  <tr><td><kbd>Échap</kbd></td><td>Fermer une fenêtre · arrêter le chase</td></tr>
+  <tr><td><kbd>Échap</kbd> <kbd>Échap</kbd></td><td>Deux fois rapidement : vider tous les univers</td></tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="depannage"><span class="num">SECTION 16</span>Dépannage</h2>
+
+<h3>Rien ne s'allume</h3>
+<ol>
+  <li><b>Blackout actif ?</b> Le bouton est rouge et l'écran d'état affiche BLACKOUT.</li>
+  <li><b>Master à zéro ?</b> L'écran d'état affiche <code>GM</code> en orange s'il est sous 100 %.</li>
+  <li><b>Moteur DMX en marche ?</b> Pastille verte en haut à gauche, <code>OLA OK</code> sur l'écran
+      d'état. Sinon : Réglages → Système → <b>⟳ Redémarrer OLA</b>.</li>
+  <li><b>Bon univers ?</b> Les faders n'agissent que sur l'univers sélectionné dans la barre du haut.</li>
+  <li><b>Adresse de la machine</b> : l'adresse physique du projecteur doit correspondre au patch.</li>
+  <li><b>Câblage DMX</b> : un XLR mal enfoncé ou un bouchon manquant en bout de ligne.</li>
+</ol>
+
+<h3>L'interface ne répond plus</h3>
+<p>Regarde d'abord le compteur de clients sur l'écran d'état. S'il est à zéro, le problème est réseau :
+vérifie que l'appareil est sur le bon WiFi et que l'adresse affichée n'a pas changé. La page se reconnecte
+automatiquement dès que la console répond de nouveau.</p>
+
+<h3>Une lyre part du mauvais côté</h3>
+<p>Patch → sélectionne la machine → coche <b>Inverser le Pan</b>, <b>Inverser le Tilt</b> ou
+<b>Permuter Pan↔Tilt</b> selon son accroche.</p>
+
+<h3>Le Highlight n'ouvre pas le faisceau</h3>
+<p>Le canal shutter de la machine n'ouvre pas à 255. Trouve la bonne valeur dans le Programmer, puis
+reporte-la dans Réglages → Show → <b>Valeur d'ouverture du shutter</b>.</p>
+
+<h3>La console est inaccessible après un changement de réseau</h3>
+<p>Attends 30 secondes : si le basculement AP automatique est actif, la console diffuse son propre WiFi.
+Connecte-toi au réseau <b>DMX-Console</b> puis ouvre <code>http://192.168.77.1</code>.</p>
+
+<h3>Après une coupure de courant</h3>
+<p>La console <b>restaure son état de sortie</b> au redémarrage : les 512 valeurs de chaque univers, le
+grand master, le blackout, et les effets qui tournaient. Une lyre en mouvement reprend son mouvement,
+lampe ouverte, exactement comme avant la coupure. Le journal de démarrage affiche
+<code>✓ Sortie DMX restaurée</code>.</p>
+<p>Deux conséquences à connaître : si le <b>blackout</b> était actif, il est restauré aussi — c'est bien
+l'état d'avant, même s'il fait noir. Et la sauvegarde se fait toutes les 5 secondes : les toutes dernières
+secondes avant une coupure brutale peuvent manquer.</p>
+
+<h3>Un import ONYX donne des machines « génériques »</h3>
+<p>Le modèle n'a pas été reconnu dans la bibliothèque. La machine est patchée à la bonne adresse et à la
+bonne taille, mais sans rôles de canaux : ouvre sa fiche dans le Patch et attribue les rôles (Pan, Tilt,
+Dimmer…). Le gabarit sera enregistré comme profil, et les machines identiques suivantes en profiteront.</p>
+
+<h3>J'ai tout cassé</h3>
+<p>Réglages → Show → <b>⬆ Importer un show</b>, et recharge ton dernier export. Toutes les données actuelles
+sont remplacées.</p>
+
+<footer>
+  OLA DMX Console — Manuel d'utilisation · Version 1.2<br>
+  Document mis à jour le 21 juillet 2026
+</footer>
+
+</div>
+</body>
+</html>

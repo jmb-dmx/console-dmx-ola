@@ -1,0 +1,13 @@
+{
+  "mode": "ap",
+  "autoAP": true,
+  "apConfig": {
+    "ssid": "DMX-Console",
+    "pass": "512dmx512",
+    "ip": "192.168.77.1"
+  },
+  "wifiConfig": {
+    "ssid": "",
+    "pass": ""
+  }
+}
